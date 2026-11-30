@@ -74,9 +74,52 @@ class UserModel:
         """Retrieves user row by primary key id."""
         db = get_db()
         return db.execute(
-            "SELECT id, username, email, created_at FROM users WHERE id = ?",
+            """
+            SELECT id, username, email, profile_pic, created_at,
+                   email_mfa_enabled AS mfa_enabled
+            FROM users WHERE id = ?
+            """,
             (user_id,)
         ).fetchone()
+
+    @staticmethod
+    def update_profile_pic(user_id, filename):
+        """Updates user's custom profile picture filename."""
+        db = get_db()
+        db.execute(
+            "UPDATE users SET profile_pic = ? WHERE id = ?",
+            (filename, user_id)
+        )
+        db.commit()
+
+    @staticmethod
+    def remove_profile_pic(user_id):
+        """Removes user's custom profile picture, reverting to avatar."""
+        db = get_db()
+        db.execute(
+            "UPDATE users SET profile_pic = NULL WHERE id = ?",
+            (user_id,)
+        )
+        db.commit()
+
+    @staticmethod
+    def email_mfa_enabled(user_id):
+        """Returns whether email OTP verification is enabled for an account."""
+        row = get_db().execute(
+            "SELECT email_mfa_enabled FROM users WHERE id = ?",
+            (user_id,)
+        ).fetchone()
+        return bool(row["email_mfa_enabled"]) if row else False
+
+    @staticmethod
+    def set_email_mfa(user_id, enabled):
+        """Enables or disables email OTP verification for an account."""
+        db = get_db()
+        db.execute(
+            "UPDATE users SET email_mfa_enabled = ? WHERE id = ?",
+            (int(enabled), user_id)
+        )
+        db.commit()
 
     @staticmethod
     def verify_password(stored_hash, password):

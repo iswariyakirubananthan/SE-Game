@@ -4,7 +4,27 @@
 
 {% block content %}
 <!-- Module 6 & 7: Game Arena -->
-<div class="game-arena">
+
+<!-- ★ CARTOON INTRO OVERLAY ★ -->
+<div id="cartoon-intro" class="cartoon-intro">
+  <div class="cartoon-intro-inner">
+    <div class="cartoon-chimp">🐵</div>
+    <div class="cartoon-intro-title">GET READY!</div>
+    <div class="cartoon-intro-stars">
+      <span>⭐</span><span>🌟</span><span>⭐</span><span>🌟</span><span>⭐</span>
+    </div>
+    <div class="cartoon-intro-sub">{{ difficulty | upper }} MODE</div>
+    <div class="cartoon-countdown" id="cartoon-countdown">3</div>
+  </div>
+</div>
+
+<!-- ★ SCORE POP LAYER (shows cartoon popup when score earned) ★ -->
+<div id="score-pop-layer" class="score-pop-layer" aria-hidden="true"></div>
+
+<!-- ★ STAR BURST LAYER ★ -->
+<canvas id="confetti-canvas" style="display:none;"></canvas>
+
+<div class="game-arena" id="game-arena-wrap" style="opacity:0;">
 
   <!-- HUD: Score, Lives, Timer, Difficulty -->
   <div class="game-hud">
@@ -34,13 +54,19 @@
 
   <!-- Puzzle Card -->
   <div class="puzzle-card">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
       <span style="font-size: 0.9rem; font-weight: 700; color: var(--text-muted);">
         Solve the mathematical equation shown below:
       </span>
-      <span id="hud-question" style="font-size: 0.9rem; font-weight: 800; color: var(--cyber-blue);">
-        #1
-      </span>
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <button id="sound-toggle" type="button" class="btn btn-outline btn-sm"
+                aria-pressed="false" title="Enable game sound effects">
+          🔇 Sound Off
+        </button>
+        <span id="hud-question" style="font-size: 0.9rem; font-weight: 800; color: var(--cyber-blue);">
+          #1
+        </span>
+      </div>
     </div>
 
     <!-- Puzzle Image Display Area -->
@@ -72,7 +98,7 @@
     <!-- Additional Controls -->
     <div style="margin-top: 1.25rem; display: flex; justify-content: center; gap: 1rem;">
       <button id="quit-btn" class="btn btn-outline btn-sm">
-        Save & Quit Game
+        Save &amp; Quit Game
       </button>
     </div>
   </div>
@@ -82,8 +108,8 @@
 <!-- Game Over Modal Overlay -->
 <div id="game-over-modal" class="modal-overlay">
   <div class="modal-card">
-    <div class="modal-icon">🏁</div>
-    <h2 class="modal-title">Game Over!</h2>
+    <div class="modal-icon" id="modal-icon-emoji">🏁</div>
+    <h2 class="modal-title" id="modal-title-text">Game Over!</h2>
     <p id="modal-reason" style="color: var(--text-muted); font-size: 1rem; margin-bottom: 0.5rem;">
       You have run out of lives.
     </p>

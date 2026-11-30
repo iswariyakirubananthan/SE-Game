@@ -9,21 +9,98 @@
   <!-- Profile Identity Card -->
   <div class="card" style="margin-bottom: 2rem;">
     <div style="display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
-      <div style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-purple), var(--cyber-blue)); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; box-shadow: 0 0 20px var(--purple-glow);">
-        🐵
+      <!-- Avatar / Profile Picture -->
+      <div id="avatar-container" style="width: 96px; height: 96px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-purple), var(--cyber-blue)); display: flex; align-items: center; justify-content: center; font-size: 3rem; box-shadow: 0 0 20px var(--purple-glow); border: 3px solid var(--border-glow); overflow: hidden; flex-shrink: 0; position: relative;">
+        {% if user['profile_pic'] %}
+          <img id="avatar-preview" src="{{ url_for('static', filename='uploads/avatars/' + user['profile_pic']) }}" alt="{{ user['username'] }}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+        {% else %}
+          <span id="avatar-emoji" style="display: block;">🐵</span>
+          <img id="avatar-preview" src="" alt="Preview" style="width: 100%; height: 100%; object-fit: cover; display: none;">
+        {% endif %}
       </div>
-      <div style="flex: 1;">
+
+      <div style="flex: 1; min-width: 220px;">
         <h1 style="font-size: 2rem; font-weight: 900; line-height: 1.2;">
           {{ user['username'] }}
         </h1>
         <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 0.25rem;">
           📧 {{ user['email'] }} &nbsp;•&nbsp; 🗓️ Joined {{ user['created_at'] }}
         </p>
+        <div style="margin-top: 0.5rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+          {% if user['profile_pic'] %}
+            <span style="font-size: 0.78rem; font-weight: 700; background: rgba(34,197,94,0.18); color: #16a34a; padding: 0.2rem 0.6rem; border-radius: 9999px;">
+              📸 Custom Photo Active
+            </span>
+          {% else %}
+            <span style="font-size: 0.78rem; font-weight: 700; background: rgba(251,191,36,0.18); color: #d97706; padding: 0.2rem 0.6rem; border-radius: 9999px;">
+              🐵 Default Avatar
+            </span>
+          {% endif %}
+        </div>
       </div>
+
       <div>
         <a href="{{ url_for('game.difficulty') }}" class="btn btn-banana">Play Game</a>
       </div>
     </div>
+
+    <!-- Profile Picture Upload / Change Section -->
+    <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-glow);">
+      <h3 style="font-size: 1.15rem; font-weight: 800; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem;">
+        <span>🖼️</span> Change Profile Picture
+      </h3>
+      <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1rem;">
+        Upload your own photo instead of the default avatar. Max file size: 5MB (PNG, JPG, WEBP, GIF).
+      </p>
+
+      <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+        <!-- Upload Form -->
+        <form action="{{ url_for('profile.upload_avatar') }}" method="POST" enctype="multipart/form-data" style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+          <label for="avatar_file" class="btn btn-outline btn-sm" style="cursor: pointer; margin: 0; display: inline-flex; align-items: center; gap: 0.4rem;">
+            <span>📁</span> Choose Photo
+          </label>
+          <input type="file" id="avatar_file" name="avatar_file" accept="image/png, image/jpeg, image/jpg, image/webp, image/gif" style="display: none;" onchange="previewAvatar(this);">
+          <span id="file-chosen-name" style="font-size: 0.85rem; color: var(--text-muted); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">No file chosen</span>
+          <button type="submit" id="upload-avatar-btn" class="btn btn-primary btn-sm" style="display: none;">
+            🚀 Save Photo
+          </button>
+        </form>
+
+        <!-- Remove Photo Form (only shown if user has a custom picture) -->
+        {% if user['profile_pic'] %}
+          <form action="{{ url_for('profile.remove_avatar') }}" method="POST" style="margin: 0;" onsubmit="return confirm('Remove your custom profile picture and reset to default avatar?');">
+            <button type="submit" class="btn btn-outline btn-sm" style="border-color: rgba(220, 38, 38, 0.4); color: #dc2626;">
+              🗑️ Reset to 🐵 Avatar
+            </button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Authenticator MFA Settings -->
+  <div class="card" style="margin-bottom: 2rem;">
+    <h3 style="font-size: 1.35rem; font-weight: 800; margin-bottom: 0.5rem;">
+      Two-Factor Authentication
+    </h3>
+    <p style="color: var(--text-muted); margin-bottom: 1rem;">
+      Status:
+      <strong style="color: {% if user['mfa_enabled'] %}#6ee7b7{% else %}var(--banana-yellow){% endif %};">
+        {{ 'Enabled' if user['mfa_enabled'] else 'Not enabled' }}
+      </strong>
+      {% if user['mfa_enabled'] %}
+        — login requires a code sent to your email.
+      {% else %}
+        — protect sign-in with a one-time code sent to your email.
+      {% endif %}
+    </p>
+    {% if user['mfa_enabled'] %}
+      <form action="{{ url_for('auth.disable_mfa') }}" method="POST">
+        <button type="submit" class="btn btn-outline">Disable email verification</button>
+      </form>
+    {% else %}
+      <a href="{{ url_for('auth.setup_mfa') }}" class="btn btn-primary">Enable email verification</a>
+    {% endif %}
   </div>
 
   <!-- Performance Metrics -->
@@ -87,7 +164,7 @@
                     {{ item.difficulty }}
                   </span>
                 </td>
-                <td style="font-weight: 800; font-size: 1.15rem; color: #ffffff;">
+                <td style="font-weight: 800; font-size: 1.15rem; color: var(--text-main);">
                   {{ item.score }} pts
                 </td>
                 <td style="color: var(--text-muted); font-size: 0.9rem;">
@@ -107,4 +184,35 @@
   </div>
 
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function previewAvatar(input) {
+  const file = input.files[0];
+  const label = document.getElementById('file-chosen-name');
+  const btn = document.getElementById('upload-avatar-btn');
+  const preview = document.getElementById('avatar-preview');
+  const emoji = document.getElementById('avatar-emoji');
+
+  if (file) {
+    label.textContent = file.name;
+    btn.style.display = 'inline-flex';
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      if (preview) {
+        preview.src = e.target.result;
+        preview.style.display = 'block';
+      }
+      if (emoji) {
+        emoji.style.display = 'none';
+      }
+    };
+    reader.readAsDataURL(file);
+  } else {
+    label.textContent = 'No file chosen';
+    btn.style.display = 'none';
+  }
+}
+</script>
 {% endblock %}
