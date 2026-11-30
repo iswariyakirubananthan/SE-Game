@@ -44,36 +44,89 @@
       </div>
     </div>
 
-    <!-- Profile Picture Upload / Change Section -->
+    <!-- Profile Picture & Avatar Management Section -->
     <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-glow);">
-      <h3 style="font-size: 1.15rem; font-weight: 800; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem;">
-        <span>🖼️</span> Change Profile Picture
+      <h3 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.5rem;">
+        <span>🖼️</span> Avatar & Profile Picture Options
       </h3>
-      <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1rem;">
-        Upload your own photo instead of the default avatar. Max file size: 5MB (PNG, JPG, WEBP, GIF).
+      <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.25rem;">
+        Choose whether to use the classic <strong>🐵 Default Avatar</strong> or upload your own <strong>Custom Profile Photo</strong>.
       </p>
 
-      <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
-        <!-- Upload Form -->
-        <form action="{{ url_for('profile.upload_avatar') }}" method="POST" enctype="multipart/form-data" style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-          <label for="avatar_file" class="btn btn-outline btn-sm" style="cursor: pointer; margin: 0; display: inline-flex; align-items: center; gap: 0.4rem;">
-            <span>📁</span> Choose Photo
-          </label>
-          <input type="file" id="avatar_file" name="avatar_file" accept="image/png, image/jpeg, image/jpg, image/webp, image/gif" style="display: none;" onchange="previewAvatar(this);">
-          <span id="file-chosen-name" style="font-size: 0.85rem; color: var(--text-muted); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">No file chosen</span>
-          <button type="submit" id="upload-avatar-btn" class="btn btn-primary btn-sm" style="display: none;">
-            🚀 Save Photo
-          </button>
-        </form>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-bottom: 0.5rem;">
+        
+        <!-- Option 1: 🐵 Default Avatar Card -->
+        <div class="card" style="background: rgba(0,0,0,0.15); border: 1.5px solid {% if not user['profile_pic'] %}#16a34a{% else %}var(--border-glow){% endif %}; padding: 1.25rem; border-radius: var(--radius-md); display: flex; flex-direction: column; justify-content: space-between; gap: 0.85rem;">
+          <div>
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+              <span style="font-size: 2.5rem;">🐵</span>
+              {% if not user['profile_pic'] %}
+                <span style="font-size: 0.75rem; font-weight: 800; background: rgba(34,197,94,0.2); color: #16a34a; padding: 0.25rem 0.65rem; border-radius: 9999px;">
+                  ✓ ACTIVE NOW
+                </span>
+              {% endif %}
+            </div>
+            <div style="font-weight: 800; font-size: 1.1rem;">Option 1: 🐵 Default Avatar</div>
+            <p style="color: var(--text-muted); font-size: 0.86rem; margin-top: 0.35rem;">
+              The official ChimpLogic Nexus avatar. Keep your gaming identity classic, anonymous, and fun.
+            </p>
+          </div>
 
-        <!-- Remove Photo Form (only shown if user has a custom picture) -->
-        {% if user['profile_pic'] %}
-          <form action="{{ url_for('profile.remove_avatar') }}" method="POST" style="margin: 0;" onsubmit="return confirm('Remove your custom profile picture and reset to default avatar?');">
-            <button type="submit" class="btn btn-outline btn-sm" style="border-color: rgba(220, 38, 38, 0.4); color: #dc2626;">
-              🗑️ Reset to 🐵 Avatar
-            </button>
-          </form>
-        {% endif %}
+          <div>
+            {% if user['profile_pic'] %}
+              <form action="{{ url_for('profile.remove_avatar') }}" method="POST" style="margin: 0;" onsubmit="return confirm('Delete your custom profile picture and reset back to the 🐵 Default Avatar?');">
+                <button type="submit" class="btn btn-outline btn-sm" style="width: 100%; border-color: #dc2626; color: #dc2626; font-weight: 800; padding: 0.55rem;">
+                  🗑️ Delete Photo & Switch to 🐵 Avatar
+                </button>
+              </form>
+            {% else %}
+              <div style="text-align: center; padding: 0.55rem; background: rgba(34,197,94,0.12); color: #16a34a; border-radius: var(--radius-sm); font-weight: 800; font-size: 0.9rem;">
+                ✓ 🐵 Default Avatar is Active
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Option 2: 📸 Custom Profile Photo Card -->
+        <div class="card" style="background: rgba(0,0,0,0.15); border: 1.5px solid {% if user['profile_pic'] %}#16a34a{% else %}var(--border-glow){% endif %}; padding: 1.25rem; border-radius: var(--radius-md); display: flex; flex-direction: column; justify-content: space-between; gap: 0.85rem;">
+          <div>
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+              <span style="font-size: 2.5rem;">📸</span>
+              {% if user['profile_pic'] %}
+                <span style="font-size: 0.75rem; font-weight: 800; background: rgba(34,197,94,0.2); color: #16a34a; padding: 0.25rem 0.65rem; border-radius: 9999px;">
+                  ✓ ACTIVE NOW
+                </span>
+              {% endif %}
+            </div>
+            <div style="font-weight: 800; font-size: 1.1rem;">Option 2: 📸 Custom Photo</div>
+            <p style="color: var(--text-muted); font-size: 0.86rem; margin-top: 0.35rem;">
+              Upload your own picture from your computer (PNG, JPG, WEBP, GIF up to 5MB).
+            </p>
+          </div>
+
+          <div>
+            <form action="{{ url_for('profile.upload_avatar') }}" method="POST" enctype="multipart/form-data" id="avatar-upload-form" style="display: flex; flex-direction: column; gap: 0.65rem; margin: 0;">
+              <div>
+                <label for="avatar_file" class="btn btn-banana btn-sm" style="cursor: pointer; margin: 0; width: 100%; text-align: center; display: block;">
+                  📁 {% if user['profile_pic'] %}Choose New Photo{% else %}Choose Photo from Computer{% endif %}
+                </label>
+                <input type="file" id="avatar_file" name="avatar_file" accept="image/png, image/jpeg, image/jpg, image/webp, image/gif" style="display: none;" onchange="previewAvatar(this);">
+              </div>
+              <div id="file-chosen-info" style="font-size: 0.8rem; color: var(--text-muted); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                No file chosen
+              </div>
+              <div id="upload-actions" style="display: none; gap: 0.5rem;">
+                <button type="submit" id="upload-avatar-btn" class="btn btn-primary btn-sm" style="flex: 1; font-weight: 800;">
+                  🚀 Save Photo
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="cancelPreview();" style="color: var(--text-muted);">
+                  ✕ Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
       </div>
     </div>
   </div>
@@ -188,16 +241,19 @@
 
 {% block scripts %}
 <script>
+const originalHasPic = {{ 'true' if user['profile_pic'] else 'false' }};
+const originalPicUrl = "{{ url_for('static', filename='uploads/avatars/' + user['profile_pic']) if user['profile_pic'] else '' }}";
+
 function previewAvatar(input) {
   const file = input.files[0];
-  const label = document.getElementById('file-chosen-name');
-  const btn = document.getElementById('upload-avatar-btn');
+  const info = document.getElementById('file-chosen-info');
+  const actions = document.getElementById('upload-actions');
   const preview = document.getElementById('avatar-preview');
   const emoji = document.getElementById('avatar-emoji');
 
   if (file) {
-    label.textContent = file.name;
-    btn.style.display = 'inline-flex';
+    info.textContent = 'Selected: ' + file.name;
+    actions.style.display = 'flex';
     const reader = new FileReader();
     reader.onload = function(e) {
       if (preview) {
@@ -210,8 +266,32 @@ function previewAvatar(input) {
     };
     reader.readAsDataURL(file);
   } else {
-    label.textContent = 'No file chosen';
-    btn.style.display = 'none';
+    cancelPreview();
+  }
+}
+
+function cancelPreview() {
+  const input = document.getElementById('avatar_file');
+  if (input) input.value = '';
+  const info = document.getElementById('file-chosen-info');
+  if (info) info.textContent = 'No file chosen';
+  const actions = document.getElementById('upload-actions');
+  if (actions) actions.style.display = 'none';
+  const preview = document.getElementById('avatar-preview');
+  const emoji = document.getElementById('avatar-emoji');
+
+  if (originalHasPic) {
+    if (preview) {
+      preview.src = originalPicUrl;
+      preview.style.display = 'block';
+    }
+    if (emoji) emoji.style.display = 'none';
+  } else {
+    if (preview) {
+      preview.src = '';
+      preview.style.display = 'none';
+    }
+    if (emoji) emoji.style.display = 'block';
   }
 }
 </script>
