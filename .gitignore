@@ -40,3 +40,7 @@ instance/
 # IDE settings
 .vscode/
 .idea/
+
+# Uploaded User Content (keep folder structure via .gitkeep)
+static/uploads/avatars/*
+!static/uploads/avatars/.gitkeep

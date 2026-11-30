@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirm Email MFA Change – ChimpLogic{% endblock %}
+
+{% block content %}
+<div style="max-width: 460px; margin: 2rem auto;">
+  <div class="card card-glow">
+    <h1 style="font-size: 1.8rem; font-weight: 900; margin-bottom: 0.75rem;">
+      <span class="confirm-text">Confirm</span> <span class="brand-highlight">MFA Change</span>
+    </h1>
+    <p style="color: var(--text-muted); margin-bottom: 1.25rem;">
+      Enter the code sent to your email to disable email verification.
+    </p>
+    <form method="POST">
+      <div class="form-group">
+        <label class="form-label" for="code">Email verification code</label>
+        <input id="code" name="code" class="form-control" inputmode="numeric"
+               autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7"
+               placeholder="123456" required autofocus>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Verify and disable</button>
+    </form>
+    <form action="{{ url_for('auth.resend_mfa_disable_code') }}" method="POST" style="margin-top: 0.75rem;">
+      <button type="submit" class="btn btn-outline" style="width: 100%;">Resend code</button>
+    </form>
+    <a href="{{ url_for('profile.index') }}" class="btn btn-outline" style="width: 100%; margin-top: 0.75rem;">Cancel</a>
+  </div>
+</div>
+{% endblock %}

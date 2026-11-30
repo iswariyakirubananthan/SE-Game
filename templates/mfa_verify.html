@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Verify Sign-In – ChimpLogic{% endblock %}
+
+{% block content %}
+<div style="max-width: 460px; margin: 2rem auto;">
+  <div class="card card-glow">
+    <div style="text-align: center; margin-bottom: 1.5rem;">
+      <span class="animated-emoji">🔐</span>
+      <h1 style="font-size: 1.8rem; font-weight: 900; margin-top: 0.5rem;">
+        Verify Your <span class="brand-highlight">Sign-In</span>
+      </h1>
+      <p style="color: var(--text-muted);">Enter the six-digit code sent to your email address.</p>
+    </div>
+    <form method="POST">
+      <div class="form-group">
+        <label class="form-label" for="code">Email verification code</label>
+        <input id="code" name="code" class="form-control" inputmode="numeric"
+               autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7"
+               placeholder="123456" required autofocus>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Verify and continue</button>
+    </form>
+    <form action="{{ url_for('auth.resend_mfa_code') }}" method="POST" style="margin-top: 0.75rem;">
+      <button type="submit" class="btn btn-outline" style="width: 100%;">Resend code</button>
+    </form>
+    <div style="text-align: center; margin-top: 1rem;">
+      <a href="{{ url_for('auth.login') }}" style="color: var(--banana-yellow);">Cancel and return to login</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

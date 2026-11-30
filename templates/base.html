@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,10 +8,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Apply saved theme BEFORE paint to prevent flash -->
+  <script>
+    (function(){
+      var t = localStorage.getItem('cl-theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
 </head>
 <body>
 
-  <!-- Ambient Floating Background Particles (Theme Enhancement) -->
+  <!-- Ambient Floating Background Particles -->
   <div class="ambient-bg" aria-hidden="true">
     <div class="floating-item" style="top: 12%; left: 8%; font-size: 3rem; animation-duration: 22s;">🍌</div>
     <div class="floating-item" style="top: 75%; left: 12%; font-size: 2.5rem; animation-duration: 26s; animation-delay: 2s;">✨</div>
@@ -34,16 +41,34 @@
       <ul class="nav-links">
         <li><a href="{{ url_for('home.index') }}" class="nav-link">Home</a></li>
         <li><a href="{{ url_for('leaderboard.index') }}" class="nav-link">Leaderboard</a></li>
-        
+
         {% if g.user %}
           <li><a href="{{ url_for('dashboard.index') }}" class="nav-link">Dashboard</a></li>
           <li><a href="{{ url_for('game.difficulty') }}" class="nav-link btn btn-banana btn-sm">Play Now</a></li>
-          <li><a href="{{ url_for('profile.index') }}" class="nav-user">👤 {{ g.user['username'] }}</a></li>
+          <li>
+            <a href="{{ url_for('profile.index') }}" class="nav-user" style="display: inline-flex; align-items: center; gap: 0.45rem;">
+              {% if g.user['profile_pic'] %}
+                <img src="{{ url_for('static', filename='uploads/avatars/' + g.user['profile_pic']) }}" alt="{{ g.user['username'] }}" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--border-glow); vertical-align: middle;">
+              {% else %}
+                <span>👤</span>
+              {% endif %}
+              <span>{{ g.user['username'] }}</span>
+            </a>
+          </li>
           <li><a href="{{ url_for('auth.logout') }}" class="btn btn-outline btn-sm">Logout</a></li>
         {% else %}
           <li><a href="{{ url_for('auth.login') }}" class="nav-link">Login</a></li>
           <li><a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Register</a></li>
         {% endif %}
+
+        <!-- 🌙☀️ Dark / Light toggle -->
+        <li>
+          <button class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Toggle dark/light theme">
+            <span class="toggle-icon" id="theme-icon">🌙</span>
+            <span id="theme-label">Dark</span>
+          </button>
+        </li>
+
       </ul>
     </nav>
   </header>
@@ -68,10 +93,7 @@
 
   <!-- Global Footer -->
   <footer class="footer">
-    <p>🐵 <strong>ChimpLogic – The Banana Nexus</strong> | University of Bedfordshire</p>
-    <p style="margin-top: 0.35rem;">
-      Distributed Architecture • Python Flask • SQLite • Interoperable REST API • Event-Driven Frontend
-    </p>
+
   </footer>
 
   <script src="{{ url_for('static', filename='js/main.js') }}"></script>

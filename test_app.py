@@ -11,11 +11,13 @@ Validates all 10 modules and the 4 academic themes:
 import unittest
 import os
 import tempfile
+import base64
+from unittest.mock import patch
 from app import create_app
 import database
 from models.user import UserModel
 from models.score import ScoreModel
-from services.banana_service import BananaApiService
+from services.banana_service import BananaApiService, FALLBACK_PUZZLES
 
 
 class BananaQuestTestCase(unittest.TestCase):
@@ -47,6 +49,33 @@ class BananaQuestTestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(b'Chimp', response.data)
         self.assertIn(b'Logic', response.data)
+
+    # -------------------------------------------------------------
+    # Theme B: Interoperability (Banana Game API Service & Fallback)
+    # -------------------------------------------------------------
+    def test_banana_api_mocked_success(self):
+        """Verifies successful parsing of University Banana API response."""
+        mock_response = unittest.mock.MagicMock()
+        mock_response.status_code = 200
+        mock_response.json.return_value = {
+            "question": "https://www.sanfoh.com/uob/banana/data/test123n45.png",
+            "solution": 7
+        }
+
+        with patch('services.banana_service.requests.get', return_value=mock_response):
+            puzzle = BananaApiService.fetch_puzzle()
+            self.assertEqual(puzzle['solution'], 7)
+            self.assertEqual(puzzle['question'], "https://www.sanfoh.com/uob/banana/data/test123n45.png")
+            self.assertFalse(puzzle['is_fallback'])
+
+    def test_banana_api_fallback_on_network_failure(self):
+        """Verifies graceful degradation to verified fallback puzzles on network error."""
+        import requests
+        with patch('services.banana_service.requests.get', side_effect=requests.exceptions.ConnectionError("Offline")):
+            puzzle = BananaApiService.fetch_puzzle()
+            self.assertTrue(puzzle['is_fallback'])
+            self.assertIsInstance(puzzle['solution'], int)
+            self.assertTrue(puzzle['question'].startswith('https://www.sanfoh.com/'))
 
     # -------------------------------------------------------------
     # Module 2 & 3: Registration, Password Hashing & Login (Theme D)
@@ -114,6 +143,76 @@ class BananaQuestTestCase(unittest.TestCase):
         with self.client.session_transaction() as sess:
             self.assertIn('user_id', sess)
             self.assertEqual(sess.get('auth_provider'), 'google')
+
+    def test_email_mfa_enrollment_and_login(self):
+        self.client.post('/register', data={
+            'username': 'email_mfa_player',
+            'email': 'email_mfa@test.com',
+            'password': 'password123',
+            'confirm_password': 'password123'
+        })
+        self.client.post('/login', data={
+            'email': 'email_mfa@test.com',
+            'password': 'password123'
+        })
+
+        sent_codes = []
+        with patch(
+                'routes.auth.send_email_otp',
+                side_effect=lambda email, code: sent_codes.append((email, code))):
+            setup_response = self.client.get('/mfa/setup')
+            self.assertEqual(setup_response.status_code, 200)
+            self.assertIn(b'email_mfa@test.com', setup_response.data)
+            self.assertEqual(sent_codes[-1][0], 'email_mfa@test.com')
+
+            enable_response = self.client.post('/mfa/setup', data={
+                'code': sent_codes[-1][1]
+            }, follow_redirects=True)
+            self.assertEqual(enable_response.status_code, 200)
+            self.assertIn(b'Email verification is enabled', enable_response.data)
+
+            self.client.get('/logout')
+            login_response = self.client.post('/login', data={
+                'email': 'email_mfa@test.com',
+                'password': 'password123'
+            })
+            self.assertEqual(login_response.status_code, 302)
+            self.assertIn('/mfa/verify', login_response.headers['Location'])
+            self.assertEqual(sent_codes[-1][0], 'email_mfa@test.com')
+            with self.client.session_transaction() as sess:
+                self.assertNotIn('user_id', sess)
+                self.assertIn('mfa_pending_user_id', sess)
+
+            wrong_code = '000000' if sent_codes[-1][1] != '000000' else '000001'
+            invalid_response = self.client.post('/mfa/verify', data={'code': wrong_code})
+            self.assertEqual(invalid_response.status_code, 200)
+            self.assertIn(b'Invalid or expired email code', invalid_response.data)
+            with self.client.session_transaction() as sess:
+                self.assertNotIn('user_id', sess)
+
+            verify_response = self.client.post('/mfa/verify', data={
+                'code': sent_codes[-1][1]
+            }, follow_redirects=True)
+            self.assertEqual(verify_response.status_code, 200)
+            self.assertIn(b'Highest Score', verify_response.data)
+
+            self.client.get('/logout')
+            google_response = self.client.get(
+                '/google-login?email=email_mfa@test.com',
+                follow_redirects=True
+            )
+            self.assertEqual(google_response.status_code, 200)
+            self.assertIn(b'Verify Your', google_response.data)
+            with self.client.session_transaction() as sess:
+                self.assertNotIn('user_id', sess)
+                self.assertEqual(sess.get('mfa_pending_provider'), 'google')
+
+            google_verify = self.client.post('/mfa/verify', data={
+                'code': sent_codes[-1][1]
+            }, follow_redirects=True)
+            self.assertEqual(google_verify.status_code, 200)
+            with self.client.session_transaction() as sess:
+                self.assertEqual(sess.get('auth_provider'), 'google')
 
     # -------------------------------------------------------------
     # Module 4: Route Protection (Virtual Identity)

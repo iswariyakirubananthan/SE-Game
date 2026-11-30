@@ -3,10 +3,48 @@
 {% block title %}Home – ChimpLogic: The Banana Nexus{% endblock %}
 
 {% block content %}
+<!-- ===== CARTOON SPLASH SCREEN ===== -->
+<div id="cartoon-splash" aria-hidden="true">
+  <!-- Animated sky gradient stripes -->
+  <div class="splash-sky">
+    <div class="splash-stripe s1"></div>
+    <div class="splash-stripe s2"></div>
+    <div class="splash-stripe s3"></div>
+  </div>
+
+  <!-- Flying bananas -->
+  <div class="splash-banana b1">🍌</div>
+  <div class="splash-banana b2">🍌</div>
+  <div class="splash-banana b3">🍌</div>
+  <div class="splash-banana b4">🍌</div>
+
+  <!-- Stars / sparkles -->
+  <div class="splash-star st1">⭐</div>
+  <div class="splash-star st2">✨</div>
+  <div class="splash-star st3">⭐</div>
+
+  <!-- Main chimp character -->
+  <div class="splash-chimp-wrap">
+    <div class="splash-chimp">🐵</div>
+    <div class="splash-speech">Let's Play!</div>
+  </div>
+
+  <!-- Game title pop -->
+  <div class="splash-title">
+    <span class="splash-title-chimp">Chimp</span><span class="splash-title-logic">Logic</span>
+  </div>
+
+  <!-- Countdown dots -->
+  <div class="splash-dots">
+    <span class="sdot d1"></span>
+    <span class="sdot d2"></span>
+    <span class="sdot d3"></span>
+  </div>
+</div>
+<!-- ===== END SPLASH ===== -->
 <!-- Module 1: Home Page -->
 <section class="hero">
   <div class="hero-content">
-    <div class="hero-tag">🐵 Official University Math Matrix</div>
     <h1 class="hero-title">
       Sharpen Your Mind in <span>ChimpLogic</span>
     </h1>
@@ -31,7 +69,7 @@
       <div class="hero-puzzle-icon">🍌🧠⚡</div>
       <h3 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 0.5rem;">Math Puzzle Engine</h3>
       <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem;">
-        Powered by University of Bedfordshire Banana Game API
+        Freshly generated puzzles in every round
       </p>
       <div style="display: flex; gap: 0.5rem; justify-content: center;">
         <span style="background: rgba(16,185,129,0.2); color:#6ee7b7; padding: 0.3rem 0.75rem; border-radius: 9999px; font-size: 0.8rem; font-weight:700;">Easy</span>
@@ -42,45 +80,4 @@
   </div>
 </section>
 
-<!-- Assignment Concepts Feature Section -->
-<section class="features-section">
-  <div class="section-header">
-    <h2 class="section-title">Core Computer Science Concepts</h2>
-    <p class="section-subtitle">Engineered to showcase modern software engineering principles</p>
-  </div>
-
-  <div class="features-grid">
-    <div class="feature-card">
-      <div class="feature-icon">🌿</div>
-      <h3 class="feature-title">Version Control</h3>
-      <p class="feature-desc">
-        Git repository with structured feature branching, meaningful commit history, and systematic code merging.
-      </p>
-    </div>
-
-    <div class="feature-card">
-      <div class="feature-icon">🌐</div>
-      <h3 class="feature-title">Interoperability</h3>
-      <p class="feature-desc">
-        Real-time HTTP REST communication with the University of Bedfordshire Banana API with fault-tolerant fallback.
-      </p>
-    </div>
-
-    <div class="feature-card">
-      <div class="feature-icon">⚡</div>
-      <h3 class="feature-title">Event-Driven Design</h3>
-      <p class="feature-desc">
-        Client-side event listeners for keyboard entry, asynchronous DOM updates via Fetch API, and countdown timer ticks.
-      </p>
-    </div>
-
-    <div class="feature-card">
-      <div class="feature-icon">🛡️</div>
-      <h3 class="feature-title">Virtual Identity</h3>
-      <p class="feature-desc">
-        Secure player registration with Werkzeug password hashing, session cookies, and persistent score associations.
-      </p>
-    </div>
-  </div>
-</section>
 {% endblock %}

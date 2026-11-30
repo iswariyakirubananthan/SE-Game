@@ -43,12 +43,13 @@ class ScoreModel:
             SELECT 
                 u.id AS user_id,
                 u.username,
+                u.profile_pic,
                 MAX(s.score) AS highest_score,
                 COUNT(s.id) AS games_played,
                 MAX(s.created_at) AS last_played
             FROM scores s
             JOIN users u ON s.user_id = u.id
-            GROUP BY u.id, u.username
+            GROUP BY u.id, u.username, u.profile_pic
             ORDER BY highest_score DESC, games_played DESC
             LIMIT ?
             """,
@@ -60,6 +61,7 @@ class ScoreModel:
             leaderboard.append({
                 "rank": index,
                 "username": row["username"],
+                "profile_pic": row["profile_pic"],
                 "highest_score": row["highest_score"],
                 "games_played": row["games_played"],
                 "last_played": row["last_played"]

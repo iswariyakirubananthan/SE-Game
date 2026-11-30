@@ -60,9 +60,28 @@ def init_db():
             username TEXT NOT NULL UNIQUE COLLATE NOCASE,
             email TEXT NOT NULL UNIQUE COLLATE NOCASE,
             password_hash TEXT NOT NULL,
+            profile_pic TEXT,
+            totp_secret TEXT,
+            email_mfa_enabled INTEGER NOT NULL DEFAULT 0,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         );
     """)
+
+    user_columns = {
+        row["name"] for row in db.execute("PRAGMA table_info(users)").fetchall()
+    }
+    if "profile_pic" not in user_columns:
+        db.execute("ALTER TABLE users ADD COLUMN profile_pic TEXT")
+    if "totp_secret" not in user_columns:
+        db.execute("ALTER TABLE users ADD COLUMN totp_secret TEXT")
+    if "email_mfa_enabled" not in user_columns:
+        db.execute(
+            "ALTER TABLE users ADD COLUMN email_mfa_enabled INTEGER NOT NULL DEFAULT 0"
+        )
+        if "totp_secret" in user_columns:
+            db.execute(
+                "UPDATE users SET email_mfa_enabled = 1 WHERE totp_secret IS NOT NULL"
+            )
 
     # Table 2: Scores table with Foreign Key linking to Users
     db.execute("""

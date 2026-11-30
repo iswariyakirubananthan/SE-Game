@@ -11,11 +11,11 @@ Architecture: Distributed Architecture
                v
       [Flask Backend (Python 3)]
         /                     \
-  SQLite (Database)     Banana Game API (REST Service)
+  SQLite (Database)     Local Puzzle Generator
 
 Demonstrates Core Themes:
   A. Version Control (Git commits, feature branches, merging)
-  B. Interoperability (HTTP client, external JSON consumption, fallback)
+  B. Interoperability (HTTP/JSON communication between browser and backend)
   C. Event-Driven Programming (DOM events, timers, async fetch)
   D. Virtual Identity (Authentication, Werkzeug hashing, session state)
 """
@@ -24,6 +24,13 @@ import os
 from datetime import timedelta
 from flask import Flask, render_template
 import database
+
+# Load environment variables from .env file (email credentials, secret key, etc.)
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass  # dotenv not installed – rely on OS environment variables
 
 # Import application blueprints
 from routes.home import home_bp

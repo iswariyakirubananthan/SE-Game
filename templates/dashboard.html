@@ -3,16 +3,69 @@
 {% block title %}Dashboard – ChimpLogic{% endblock %}
 
 {% block content %}
+
+{% if show_welcome %}
+<!-- ===== NEW PLAYER WELCOME MODAL ===== -->
+<div id="welcome-overlay" class="welcome-overlay" role="dialog" aria-modal="true" aria-label="Welcome to ChimpLogic">
+  <!-- Confetti burst canvas (reuses existing canvas layer) -->
+  <div class="welcome-card" id="welcome-card">
+
+    <!-- Animated chimp + stars -->
+    <div class="wc-top">
+      <div class="wc-stars">
+        <span class="wcs s1">⭐</span>
+        <span class="wcs s2">🌟</span>
+        <span class="wcs s3">✨</span>
+        <span class="wcs s4">⭐</span>
+      </div>
+      <div class="wc-chimp">🐵</div>
+      <div class="wc-bananas">🍌🍌🍌</div>
+    </div>
+
+    <!-- Text content -->
+    <h2 class="wc-title">
+      Welcome, <span class="brand-highlight">{{ g.user['username'] }}</span>!
+    </h2>
+    <p class="wc-sub">You've joined the <strong>ChimpLogic</strong> math challenge family 🎉</p>
+
+    <!-- Feature pills -->
+    <div class="wc-features">
+      <span class="wc-pill green">🧠 Math Puzzles</span>
+      <span class="wc-pill yellow">⏱️ Countdown Timer</span>
+      <span class="wc-pill blue">🏆 Leaderboard</span>
+      <span class="wc-pill pink">🍌 Banana Points</span>
+    </div>
+
+    <p class="wc-hint">📧 A welcome email has been sent to your inbox!</p>
+
+    <button class="btn btn-banana wc-btn" id="welcome-close">
+      🎮 Let's Play!
+    </button>
+  </div>
+</div>
+{% endif %}
+<!-- ===== END WELCOME MODAL ===== -->
 <!-- Module 4: Game Dashboard -->
 <div class="dashboard-header">
-  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-    <div>
-      <h1 class="welcome-text">
-        Welcome, <span class="brand-highlight">{{ g.user['username'] }}</span>! 👋
-      </h1>
-      <p style="color: var(--text-muted); font-size: 1.05rem;">
-        Ready to test your math reflexes in the Banana Nexus?
-      </p>
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
+    <div style="display: flex; align-items: center; gap: 1.15rem; flex-wrap: wrap;">
+      <a href="{{ url_for('profile.index') }}" title="Click to view/change profile picture" style="text-decoration: none;">
+        <div style="width: 64px; height: 64px; border-radius: 50%; overflow: hidden; background: linear-gradient(135deg, var(--primary-purple), var(--cyber-blue)); display: flex; align-items: center; justify-content: center; font-size: 2.2rem; box-shadow: 0 0 15px var(--purple-glow); border: 2.5px solid var(--border-glow); flex-shrink: 0;">
+          {% if g.user['profile_pic'] %}
+            <img src="{{ url_for('static', filename='uploads/avatars/' + g.user['profile_pic']) }}" alt="{{ g.user['username'] }}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+          {% else %}
+            <span>🐵</span>
+          {% endif %}
+        </div>
+      </a>
+      <div>
+        <h1 class="welcome-text">
+          Welcome, <span class="brand-highlight">{{ g.user['username'] }}</span>! 👋
+        </h1>
+        <p style="color: var(--text-muted); font-size: 1.05rem;">
+          Ready to test your math reflexes in the Banana Nexus?
+        </p>
+      </div>
     </div>
     <div style="display: flex; gap: 0.75rem;">
       <a href="{{ url_for('game.difficulty') }}" class="btn btn-banana btn-lg">⚡ Play New Game</a>
@@ -61,7 +114,7 @@
     <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">🍌</div>
     <h3 style="font-size: 1.3rem; font-weight: 800; margin-bottom: 0.5rem;">Start Playing</h3>
     <p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 1.5rem;">
-      Choose your difficulty level and solve real-time API puzzles.
+      Choose your difficulty level and solve freshly generated number puzzles.
     </p>
     <a href="{{ url_for('game.difficulty') }}" class="btn btn-banana" style="width: 100%;">Choose Difficulty</a>
   </div>
@@ -110,7 +163,7 @@
                   {{ record.difficulty }}
                 </span>
               </td>
-              <td style="font-weight: 800; font-size: 1.1rem; color: #ffffff;">{{ record.score }} pts</td>
+              <td style="font-weight: 800; font-size: 1.1rem; color: var(--text-main);">{{ record.score }} pts</td>
               <td style="color: var(--text-muted);">{{ record.created_at }}</td>
             </tr>
           {% endfor %}
@@ -124,4 +177,91 @@
     </div>
   {% endif %}
 </div>
+{% endblock %}
+
+{% block scripts %}
+{% if show_welcome %}
+<script>
+(function () {
+  const overlay = document.getElementById('welcome-overlay');
+  const card    = document.getElementById('welcome-card');
+  const closeBtn = document.getElementById('welcome-close');
+
+  // --- tiny confetti burst ---
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx    = canvas && canvas.getContext('2d');
+  const pieces = [];
+  const COLORS = ['#fbbf24','#38bdf8','#a855f7','#10b981','#f43f5e','#ffffff'];
+
+  if (canvas) {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    for (let i = 0; i < 120; i++) {
+      pieces.push({
+        x:  Math.random() * canvas.width,
+        y:  Math.random() * canvas.height - canvas.height,
+        w:  6 + Math.random() * 8,
+        h:  10 + Math.random() * 8,
+        color: COLORS[Math.floor(Math.random() * COLORS.length)],
+        rot:  Math.random() * Math.PI * 2,
+        vx:   (Math.random() - 0.5) * 3,
+        vy:   2 + Math.random() * 4,
+        vr:   (Math.random() - 0.5) * 0.15,
+        life: 1,
+      });
+    }
+
+    let animId;
+    function drawConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let alive = false;
+      pieces.forEach(p => {
+        p.x  += p.vx;
+        p.y  += p.vy;
+        p.rot += p.vr;
+        if (p.y < canvas.height + 20) alive = true;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      if (alive) animId = requestAnimationFrame(drawConfetti);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    drawConfetti();
+
+    function stopConfetti() {
+      cancelAnimationFrame(animId);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    // close on button
+    closeBtn.addEventListener('click', () => {
+      overlay.classList.add('wc-hiding');
+      stopConfetti();
+      setTimeout(() => overlay.remove(), 600);
+    });
+
+    // close on overlay backdrop click
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay) closeBtn.click();
+    });
+
+    // auto-close after 10 s
+    setTimeout(() => closeBtn && closeBtn.click(), 10000);
+  } else {
+    closeBtn.addEventListener('click', () => {
+      overlay.classList.add('wc-hiding');
+      setTimeout(() => overlay.remove(), 600);
+    });
+    overlay.addEventListener('click', e => { if (e.target === overlay) closeBtn.click(); });
+    setTimeout(() => closeBtn && closeBtn.click(), 10000);
+  }
+})();
+</script>
+{% endif %}
 {% endblock %}

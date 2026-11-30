@@ -78,9 +78,8 @@ def play():
 @login_required
 def api_start_game():
     """
-    Initializes a new game session on the server.
-    Fetches the first puzzle from the Banana API and stores the solution
-    strictly in the server-side Flask session.
+    Initializes a game session and stores the generated solution strictly
+    in the server-side Flask session.
     """
     data = request.get_json() or {}
     difficulty_key = data.get('difficulty', 'medium').lower()
@@ -166,7 +165,6 @@ def api_submit_answer():
         game_state['score'] += pts
         game_state['questions_attempted'] += 1
 
-        # Interoperability: Fetch next puzzle for seamless continuation
         next_puzzle = BananaApiService.fetch_puzzle()
         game_state['current_solution'] = next_puzzle['solution']
         game_state['current_question_url'] = next_puzzle['question']

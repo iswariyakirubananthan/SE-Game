@@ -26,8 +26,12 @@ def index():
     stats = UserModel.get_user_stats(user_id)
     recent_scores = ScoreModel.get_user_history(user_id, limit=5)
 
+    # Pop the first-login welcome flag (show once, then gone)
+    show_welcome = session.pop('show_welcome', False)
+
     return render_template(
         'dashboard.html',
         stats=stats,
-        recent_scores=recent_scores
+        recent_scores=recent_scores,
+        show_welcome=show_welcome
     )
